@@ -1,112 +1,123 @@
-import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  Image,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  useColorScheme,
+  View, Text, Image, StatusBar,
+  ImageBackground, SafeAreaView, ToastAndroid,
+  KeyboardAvoidingView, Platform,
+  ScrollView
 } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import styles from './styles';
+import { COLORS, images, SIZES } from '../../constants';
 import { useDispatch } from 'react-redux';
-import { login } from '../../redux/Slices/authSlice';
-import { darkTheme, lightTheme, SIZES, FONTS } from '../../constants/theme';
-import { images } from '../../constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import CustomInput from '../../components/CustomInput';
+import ButtonMain from '../../components/ButtonMain';
+import { setCredentials, useLoginUserMutation, useVerifyOtpMutation } from '../../redux/Slices/authSlice';
 
-const LoginScreen = () => {
-  const [pin, setPin] = useState('');
+const Login = ({ navigation }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [dataloading, setDataLoading] = useState(false);
   const dispatch = useDispatch();
-  const colorScheme = useColorScheme();
-  const COLORS = colorScheme === 'dark' ? darkTheme : lightTheme;
+  const [login, { isLoading: loading }] = useLoginUserMutation();
+  const [VerifyOtp, { isLoading: otploading }] = useVerifyOtpMutation();
+  const fcmTokenForApp = "12345";
 
-  const handleLogin = () => {
-    if (pin === '1234') {
-      dispatch(login('demo_token_123'));
-    } else {
-      alert('Invalid PIN');
+  useEffect(() => {
+    const loadSavedCredentials = async () => {
+      try {
+        const savedCredentials = await AsyncStorage.getItem("@USER_CREDENTIALS");
+        if (savedCredentials) {
+          const { email, password } = JSON.parse(savedCredentials);
+          setEmail(email);
+          setPassword(password);
+        }
+      } catch (error) {
+        console.log("Error loading saved credentials:", error);
+      }
+    };
+
+    dispatch(setCredentials({ token: null, userId: null }));
+    loadSavedCredentials();
+  }, []);
+
+  const handleLogin = async () => {
+    if (!email || !password) return;
+
+    try {
+      const result = await login({
+        data: { email, password, fcmTokenForApp },
+        status: false,
+      }).unwrap();
+      if (result?.success) {
+        const res = await VerifyOtp({ email:email, otp1: "7539", otp2: "9517" }).unwrap();
+        if (res?.success) {
+          dispatch(setCredentials({
+            token: res?.data?.token,
+            userId: res?.data?._id,
+          }));
+        }
+        await AsyncStorage.setItem("@USER_CREDENTIALS", JSON.stringify({ email, password }));
+      }
+    } catch (error) {
+      console.log('Login error:', error);
+      ToastAndroid.show(
+        error?.data?.message || 'Login failed',
+        ToastAndroid.SHORT
+      );
+    } finally {
+      setDataLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.container, { backgroundColor: COLORS.background }]}
-    >
-      <Image
-        source={images.verify}
-        style={styles.image}
-        resizeMode="contain"
-      />
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.imageContainer}>
+            <Image source={images.deepakSir} style={styles.deepakSir} resizeMode='contain' />
+          </View>
 
-      <Text style={[styles.title, { color: COLORS.primary }]}>Enter your MPIN</Text>
-      <Text style={[styles.subtitle, { color: COLORS.gray50 }]}>
-        Secure access with your 4-digit PIN
-      </Text>
+          <View style={styles.loginInputs}>
+            <Text style={styles.title}>Login</Text>
 
-      <TextInput
-        value={pin}
-        onChangeText={setPin}
-        keyboardType="number-pad"
-        maxLength={4}
-        style={[styles.input, { backgroundColor: COLORS.lightGray10, borderColor: COLORS.gray20, color: COLORS.text }]}
-        secureTextEntry
-        placeholder="••••"
-        placeholderTextColor={COLORS.gray70}
-      />
+            <CustomInput
+              placeholder={'User name/Email'}
+              value={email}
+              onChangeText={setEmail}
+              icon={images.deepakSir}
+              inputStyle={{
+                textTransform: 'lowercase',
+                backgroundColor: 'transparent',
+              }}
+            />
+            <CustomInput
+              placeholder={'Password'}
+              imageIcon={images.pass}
+              value={password}
+              icon={images.pass}
+              isPassword
+              onChangeText={setPassword}
+              style={styles.input}
+            />
 
-      <TouchableOpacity onPress={handleLogin} style={[styles.loginBtn, { backgroundColor: COLORS.primary }]} disabled={!pin}>
-        <Text style={[styles.loginText, { color: COLORS.white }]}>Login</Text>
-      </TouchableOpacity>
-    </KeyboardAvoidingView>
+            <View style={styles.buttonContainer}>
+              <ButtonMain
+                title={'Log In'}
+                onPress={handleLogin}
+                Loading={loading || otploading}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  image: {
-    width: SIZES.width * 0.6,
-    height: SIZES.height * 0.3,
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: SIZES.h2,
-    fontFamily: FONTS.semiBold,
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: SIZES.body4,
-    fontFamily: FONTS.regular,
-    marginBottom: 30,
-  },
-  input: {
-    width: '60%',
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderWidth: 1,
-    borderRadius: 10,
-    fontSize: SIZES.h2,
-    textAlign: 'center',
-    letterSpacing: 10,
-    fontFamily: FONTS.medium,
-    marginBottom: 30,
-  },
-  loginBtn: {
-    paddingVertical: 12,
-    paddingHorizontal: 30,
-    borderRadius: 10,
-  },
-  loginText: {
-    fontSize: SIZES.h4,
-    fontFamily: FONTS.bold,
-    letterSpacing: 1,
-  },
-});
-
-export default LoginScreen;
+export default Login;

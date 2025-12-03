@@ -6,6 +6,9 @@ import { useAppTheme } from '../utils/useAppTheme';
 import HomeScreen from '../screens/HomeScreen';
 import Notification from '../screens/notifications';
 import Dashboard from '../screens/Dashboard';
+import UserSection from '../screens/UserSection';
+import VideoSection from '../screens/VideoSection';
+import StaffSection from '../screens/StaffSection';
 
 const Tab = createBottomTabNavigator();
 
@@ -21,14 +24,18 @@ const BottomTabs = () => {
             case 'Home':
               IconComponent = Icons.HomeIcon;
               break;
-            case 'Profile':
+            case 'UserSection':
               IconComponent = Icons.UserIcon;
               break;
             case 'Notifications':
               IconComponent = Icons.BellIcon;
               break;
-            case 'Dashboard':
-              IconComponent = Icons.ChartBarIcon;
+            case 'VideoSection':
+              // IconComponent = Icons.ChartBarIcon;
+              IconComponent = Icons.VideoCameraIcon;
+              break;
+            case 'StaffSection':
+              IconComponent = Icons.CalculatorIcon;
               break;
             default:
               IconComponent = Icons.QuestionMarkCircleIcon;
@@ -42,8 +49,9 @@ const BottomTabs = () => {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Notifications" component={Notification} />
-      <Tab.Screen name="Dashboard" component={Dashboard} />
+      <Tab.Screen name="UserSection" component={UserSection} />
+      <Tab.Screen name="VideoSection" component={VideoSection} />
+      <Tab.Screen name="StaffSection" component={StaffSection} />
     </Tab.Navigator>
   );
 };

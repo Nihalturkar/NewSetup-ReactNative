@@ -2,13 +2,13 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../utils/useAppTheme';
+import { COLORS } from '../../constants';
 
 const Notification = () => {
-  const { colors } = useAppTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Text style={{ color: colors.text }}>🏠 Home Screen</Text>
+    <View style={[styles.container, { backgroundColor: COLORS.background }]}>
+      <Text style={{ color: COLORS.text }}>🏠 Home Screen</Text>
     </View>
   );
 };

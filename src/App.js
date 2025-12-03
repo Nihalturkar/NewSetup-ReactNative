@@ -15,8 +15,8 @@ export default function App() {
     <Provider store={store}>
       <NavigationContainer theme={isDark ? DarkTheme : DefaultTheme}>
         <StatusBar
-          barStyle={isDark ? 'light-content' : 'dark-content'}
-          backgroundColor={isDark ? COLORS.darkBackground : COLORS.white} />
+          barStyle='light-content'
+          backgroundColor={COLORS.darkBackground} />
         <Root />
       </NavigationContainer>
     </Provider>

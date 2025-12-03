@@ -1,5 +1,5 @@
 import { useColorScheme } from 'react-native';
-import { darkTheme, lightTheme, SIZES, FONTS, normalize } from '../constants/theme';
+import { darkTheme, lightTheme, SIZES, FONTS, normalize, COLORS } from '../constants/theme';
 
 export const useAppTheme = () => {
   const scheme = useColorScheme();
@@ -13,11 +13,11 @@ export const useAppTheme = () => {
     FONTS,
     normalize,
      colors: {
-      background: isDark ? '#000' : '#fff',
-      text: isDark ? '#fff' : '#000',
+      background: COLORS.darkBackground,
+      text: COLORS.white,
       primary: '#007bff',
       tabActive: '#007bff',
-      tabInactive: 'gray',
+      tabInactive: 'white',
     },
   };
 };

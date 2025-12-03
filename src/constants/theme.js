@@ -5,8 +5,8 @@ const scale = width / 375;
 export const normalize = (size) => Math.round(PixelRatio.roundToNearestPixel(size * scale));
 
 export const COLORS = {
-  primary: '#4d50eeff',
-  primary2: '#005C97',
+  primary: '#121212',
+  primary2: '#36a4e8ff',
   lightblue: '#F1F5FF',
   yellow: 'rgb(253, 203,15)',
   blue: 'blue',
@@ -17,7 +17,7 @@ export const COLORS = {
   lightgray2: '#D9D9D9',
   lightblue1: '#DBDFFF',
   pink: 'rgba(201, 44, 81, 1)',
-  green: 'rgba(52, 161, 34, 1)',
+  green: 'rgba(76, 244, 46, 1)',
   red: 'rgba(229, 55, 55, 1)',
   border: '#CEC4C4',
   prime: '#EC2F07',
@@ -52,19 +52,7 @@ export const COLORS = {
   transparentBlack5: 'rgba(0, 0, 0, 0.5)',
   transparentBlack7: 'rgba(0, 0, 0, 0.7)',
   darkBackground: '#121212',
-  darkText: '#949494ff',
-};
-
-export const lightTheme = {
-  background: COLORS.white,
-  text: COLORS.black,
-  ...COLORS,
-};
-
-export const darkTheme = {
-  background: COLORS.darkBackground,
-  text: COLORS.darkText,
-  ...COLORS,
+  darkText: '#e2e2e2ff',
 };
 
 export const SIZES = {
